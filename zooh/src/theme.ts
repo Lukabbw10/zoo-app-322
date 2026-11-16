@@ -1,10 +1,10 @@
 export const farben = {
   hintergrund: "#FFFFFF",
-  text: "#1A1A1A",
-  textSekundaer: "#555555",
-  rahmen: "#9E9E9E",
-  flaeche: "#EEEEEE",
-  primaer: "#1B5E20",
+  text: "#242824",
+  textSekundaer: "#60665F",
+  rahmen: "#D5D9D3",
+  flaeche: "#F3F5F2",
+  primaer: "#315C43",
   primaerText: "#FFFFFF",
   fehler: "#B71C1C",
 };

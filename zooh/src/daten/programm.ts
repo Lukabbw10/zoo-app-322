@@ -5,13 +5,13 @@ export const programm: Event[] = [
     id: "elefanten",
     titel: "Elefanten-Fütterung",
     zeit: "14:00",
-    ziel: "Elefanten-Gehege",
+    ziel: "Kaeng Krachan Elefantenpark",
   },
   {
     id: "raubtiere",
     titel: "Raubtier-Fütterung",
     zeit: "15:15",
-    ziel: "Raubtier-Gehege",
+    ziel: "Panthera",
   },
 ];
 

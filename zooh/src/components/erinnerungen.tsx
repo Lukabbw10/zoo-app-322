@@ -1,8 +1,16 @@
 import * as Notifications from "expo-notifications";
 import { AndroidImportance, IosAuthorizationStatus } from "expo-notifications";
+import { Ionicons } from "@expo/vector-icons";
 import { createContext, useContext, useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { AppState, Platform, StyleSheet, Text, View } from "react-native";
+import {
+  AppState,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import { eventBeginn, programm } from "@/daten/programm";
 import type { Event } from "@/daten/programm";
 import { abstand, farben } from "@/theme";
@@ -143,6 +151,9 @@ export function ErinnerungenProvider({ children }: { children: ReactNode }) {
           delete aktualisiert[event.id];
           return aktualisiert;
         });
+        if (Platform.OS === "web") {
+          setMeldung(`Erinnerung für ${event.titel} deaktiviert.`);
+        }
         return;
       }
       const jetzt = Date.now();
@@ -152,12 +163,34 @@ export function ErinnerungenProvider({ children }: { children: ReactNode }) {
         return;
       }
       const zeit = Math.max(jetzt + 1000, beginn - 15 * 60000);
+      let browserHinweis = "";
       if (Platform.OS === "web") {
-        if (
-          typeof Notification !== "undefined" &&
-          Notification.permission === "default"
-        ) {
-          await Notification.requestPermission();
+        if (typeof Notification === "undefined") {
+          browserHinweis =
+            "Dein Browser unterstützt keine Browser-Benachrichtigungen. Die Erinnerung erscheint auf der geöffneten Website.";
+        } else {
+          let berechtigung = Notification.permission;
+          if (berechtigung === "default") {
+            try {
+              berechtigung = await Notification.requestPermission();
+            } catch {
+              browserHinweis =
+                "Browser-Benachrichtigungen konnten nicht aktiviert werden. Die Erinnerung erscheint auf der geöffneten Website.";
+            }
+          }
+          if (berechtigung === "granted") {
+            try {
+              new Notification("Zooh! Erinnerung aktiviert", {
+                body: `${event.titel} beginnt um ${event.zeit} Uhr.`,
+              });
+            } catch {
+              browserHinweis =
+                "Browser-Benachrichtigungen werden auf diesem Gerät nicht unterstützt. Die Erinnerung erscheint auf der geöffneten Website.";
+            }
+          } else if (!browserHinweis) {
+            browserHinweis =
+              "Browser-Benachrichtigungen sind nicht erlaubt. Die Erinnerung erscheint auf der geöffneten Website.";
+          }
         }
       } else {
         if (Platform.OS === "android") {
@@ -191,6 +224,11 @@ export function ErinnerungenProvider({ children }: { children: ReactNode }) {
         });
       }
       setAktiv((vorher) => ({ ...vorher, [event.id]: zeit }));
+      if (Platform.OS === "web") {
+        setMeldung(
+          `Erinnerung für ${event.titel} aktiviert. ${browserHinweis || "Die Website muss geöffnet bleiben."}`,
+        );
+      }
     } catch {
       setMeldung(
         "Erinnerung konnte nicht eingerichtet werden. Bitte versuche es erneut.",
@@ -211,9 +249,19 @@ export function ErinnerungenProvider({ children }: { children: ReactNode }) {
     >
       <View style={styles.seite}>
         {meldung ? (
-          <Text style={styles.meldung} accessibilityLiveRegion="polite">
-            {meldung}
-          </Text>
+          <View style={styles.meldung}>
+            <Text style={styles.meldungText} accessibilityLiveRegion="polite">
+              {meldung}
+            </Text>
+            <Pressable
+              accessibilityRole="button"
+              accessibilityLabel="Mitteilung schliessen"
+              onPress={() => setMeldung("")}
+              hitSlop={8}
+            >
+              <Ionicons name="close" size={22} color={farben.text} />
+            </Pressable>
+          </View>
         ) : null}
         {children}
       </View>
@@ -231,7 +279,10 @@ const styles = StyleSheet.create({
   seite: { flex: 1 },
   meldung: {
     padding: abstand.s,
-    color: farben.text,
+    flexDirection: "row",
+    alignItems: "center",
+    gap: abstand.s,
     backgroundColor: farben.flaeche,
   },
+  meldungText: { flex: 1, color: farben.text },
 });

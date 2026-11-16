@@ -10,7 +10,11 @@ export function PrimaerButton(props: Props) {
       onPress={onPress}
       disabled={deaktiviert}
       accessibilityRole="button"
-      style={[styles.button, deaktiviert ? styles.aus : null]}
+      style={({ pressed }) => [
+        styles.button,
+        deaktiviert ? styles.aus : null,
+        pressed && !deaktiviert ? styles.gedrueckt : null,
+      ]}
     >
       <Text style={styles.text}>{titel}</Text>
     </Pressable>
@@ -20,9 +24,13 @@ export function PrimaerButton(props: Props) {
 const styles = StyleSheet.create({
   button: {
     backgroundColor: farben.primaer,
-    padding: abstand.m,
-    borderRadius: 8,
+    paddingHorizontal: abstand.m,
+    paddingVertical: 12,
+    minHeight: 48,
+    justifyContent: "center",
+    borderRadius: 4,
   },
+  gedrueckt: { opacity: 0.8 },
   aus: { backgroundColor: farben.rahmen },
   text: {
     color: farben.primaerText,

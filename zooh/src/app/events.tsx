@@ -41,12 +41,11 @@ export default function EventsScreen() {
           const vorbei = eventBeginn(event, jetzt) <= jetzt;
           return (
             <View style={styles.card} key={event.id}>
-              <Text style={styles.cardTitel}>
-                {event.zeit} - {event.titel}
-              </Text>
+              <Text style={styles.zeit}>{event.zeit} Uhr</Text>
+              <Text style={styles.cardTitel}>{event.titel}</Text>
               <Text style={styles.text}>{event.ziel}</Text>
               <View style={styles.zeile}>
-                <Text style={styles.text}>
+                <Text style={styles.erinnerungText}>
                   {vorbei && !istAktiv
                     ? "Heute bereits begonnen"
                     : `Erinnerung ${istAktiv ? "aktiv" : "aus"}`}
@@ -88,19 +87,33 @@ const styles = StyleSheet.create({
     maxWidth: 600,
     alignSelf: "center",
   },
-  titel: { fontSize: 22, fontWeight: "700", color: farben.text },
-  text: { fontSize: 16, color: farben.text },
-  hinweis: { fontSize: 14, color: farben.textSekundaer },
+  titel: {
+    fontSize: 26,
+    fontWeight: "700",
+    color: farben.text,
+    paddingTop: abstand.s,
+  },
+  text: { fontSize: 16, lineHeight: 23, color: farben.textSekundaer },
+  hinweis: { fontSize: 14, lineHeight: 20, color: farben.textSekundaer },
+  zeit: { fontSize: 14, fontWeight: "600", color: farben.primaer },
+  erinnerungText: { flex: 1, fontSize: 14, lineHeight: 20, color: farben.text },
   zeile: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    gap: abstand.m,
+    minHeight: 48,
   },
   card: {
-    backgroundColor: farben.flaeche,
-    padding: abstand.m,
-    borderRadius: 8,
+    borderTopWidth: 1,
+    borderColor: farben.rahmen,
+    paddingVertical: abstand.l,
     gap: abstand.s,
   },
-  cardTitel: { fontSize: 16, fontWeight: "600", color: farben.text },
+  cardTitel: {
+    fontSize: 18,
+    lineHeight: 25,
+    fontWeight: "600",
+    color: farben.text,
+  },
 });

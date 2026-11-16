@@ -26,7 +26,11 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: farben.rahmen,
     padding: 12,
-    borderRadius: 6,
+    minHeight: 48,
+    borderRadius: 4,
+    fontSize: 16,
+    color: farben.text,
+    backgroundColor: farben.hintergrund,
   },
   fehler: { color: farben.fehler, fontSize: 14 },
 });

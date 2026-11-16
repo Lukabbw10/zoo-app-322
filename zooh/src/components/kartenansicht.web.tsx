@@ -2,10 +2,19 @@ import "leaflet/dist/leaflet.css";
 import { createElement, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Map as LeafletMap } from "leaflet";
-import type { Standort } from "@/daten/karte";
+import type { KartenOrt, Standort } from "@/daten/karte";
 
-export function Kartenansicht({ standort }: { standort?: Standort }) {
+export function Kartenansicht({
+  standort,
+  orte,
+  route,
+}: {
+  standort?: Standort;
+  orte: KartenOrt[];
+  route?: Standort[];
+}) {
   const element = useRef<HTMLDivElement>(null);
+  const aktiveKarte = useRef<LeafletMap | null>(null);
   const [karte, setKarte] = useState<{
     instanz: LeafletMap;
     leaflet: typeof import("leaflet");
@@ -22,7 +31,7 @@ export function Kartenansicht({ standort }: { standort?: Standort }) {
         if (!aktiv || !element.current) return;
         instanz = leaflet
           .map(element.current, { zoomControl: false })
-          .setView([47.3847, 8.5738], 16);
+          .setView([47.3863, 8.5764], 15);
         leaflet
           .tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
             maxZoom: 19,
@@ -37,6 +46,7 @@ export function Kartenansicht({ standort }: { standort?: Standort }) {
           beobachter = new ResizeObserver(() => instanz?.invalidateSize());
           beobachter.observe(element.current);
         }
+        aktiveKarte.current = instanz;
         setKarte({ instanz, leaflet });
       })
       .catch(() => {
@@ -46,12 +56,56 @@ export function Kartenansicht({ standort }: { standort?: Standort }) {
     return () => {
       aktiv = false;
       beobachter?.disconnect();
+      if (aktiveKarte.current === instanz) aktiveKarte.current = null;
       instanz?.remove();
     };
   }, []);
 
   useEffect(() => {
-    if (!karte || !standort) return;
+    if (!karte || karte.instanz !== aktiveKarte.current) return;
+    const marker = orte.map((ort) =>
+      karte.leaflet
+        .circleMarker([ort.standort.latitude, ort.standort.longitude], {
+          radius: 7,
+          color: "#FFFFFF",
+          weight: 2,
+          fillColor: "#287A4B",
+          fillOpacity: 1,
+        })
+        .addTo(karte.instanz)
+        .bindTooltip(ort.name)
+        .bindPopup(ort.name),
+    );
+    return () => {
+      marker.forEach((eintrag) => eintrag.remove());
+    };
+  }, [karte, orte]);
+
+  useEffect(() => {
+    if (
+      !karte ||
+      karte.instanz !== aktiveKarte.current ||
+      !route ||
+      route.length < 2
+    )
+      return;
+    const linie = karte.leaflet
+      .polyline(
+        route.map((punkt) => [punkt.latitude, punkt.longitude]),
+        { color: "#1768bd", weight: 5 },
+      )
+      .addTo(karte.instanz);
+    karte.instanz.fitBounds(linie.getBounds(), {
+      padding: [30, 30],
+      maxZoom: 18,
+    });
+    return () => {
+      linie.remove();
+    };
+  }, [karte, route]);
+
+  useEffect(() => {
+    if (!karte || karte.instanz !== aktiveKarte.current || !standort) return;
     const marker = karte.leaflet
       .circleMarker([standort.latitude, standort.longitude], {
         radius: 8,
@@ -61,7 +115,7 @@ export function Kartenansicht({ standort }: { standort?: Standort }) {
         fillOpacity: 1,
       })
       .addTo(karte.instanz)
-      .bindTooltip("Du bist hier");
+      .bindTooltip("Teststandort");
     return () => {
       marker.remove();
     };
