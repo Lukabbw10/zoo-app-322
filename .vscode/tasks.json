@@ -1,0 +1,21 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Zooh: Web starten",
+			"type": "shell",
+			"command": "npm.cmd",
+			"args": [
+				"--prefix",
+				"zooh",
+				"run",
+				"web",
+				"--",
+				"--localhost",
+				"--port",
+				"8081"
+			],
+			"isBackground": true
+		}
+	]
+}

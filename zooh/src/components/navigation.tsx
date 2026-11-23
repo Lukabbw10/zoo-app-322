@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { farben } from "@/theme";
 
-type Props = { aktiv: "karte" | "events" };
+type Props = { aktiv: "karte" | "events" | "profil" };
 
 export function Navigation({ aktiv }: Props) {
   const insets = useSafeAreaInsets();
@@ -57,19 +57,23 @@ export function Navigation({ aktiv }: Props) {
         />
         <Text style={styles.label}>Tickets</Text>
       </Pressable>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel="Profil"
-        disabled
-        style={[styles.element, styles.deaktiviert]}
-      >
-        <Ionicons
-          name="person-outline"
-          size={24}
-          color={farben.textSekundaer}
-        />
-        <Text style={styles.label}>Profil</Text>
-      </Pressable>
+      <Link href="/profil" replace asChild>
+        <Pressable
+          accessibilityRole="link"
+          accessibilityLabel="Profil"
+          accessibilityState={{ selected: aktiv === "profil" }}
+          style={styles.element}
+        >
+          <Ionicons
+            name="person-outline"
+            size={24}
+            color={aktiv === "profil" ? farben.primaer : farben.text}
+          />
+          <Text style={[styles.label, aktiv === "profil" && styles.aktiv]}>
+            Profil
+          </Text>
+        </Pressable>
+      </Link>
     </View>
   );
 }
