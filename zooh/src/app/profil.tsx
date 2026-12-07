@@ -3,6 +3,7 @@ import { ScrollView, StyleSheet, Text, View } from "react-native";
 import { useBesuch } from "@/components/besuch";
 import { Navigation } from "@/components/navigation";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { abstand, farben } from "@/theme";
 
 export default function ProfilScreen() {
@@ -11,6 +12,7 @@ export default function ProfilScreen() {
   return (
     <View style={styles.seite}>
       <ScrollView contentContainerStyle={styles.inhalt}>
+        <ZurKarteButton />
         {besuch?.art === "demo" ? (
           <>
             <Text accessibilityRole="header" style={styles.titel}>

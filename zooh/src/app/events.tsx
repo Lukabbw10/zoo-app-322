@@ -12,6 +12,7 @@ import { abstand, farben } from "@/theme";
 import { useErinnerungen } from "@/components/erinnerungen";
 import { Navigation } from "@/components/navigation";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { eventBeginn, programm } from "@/daten/programm";
 
 export default function EventsScreen() {
@@ -26,6 +27,7 @@ export default function EventsScreen() {
   return (
     <View style={styles.seite}>
       <ScrollView contentContainerStyle={styles.inhalt}>
+        <ZurKarteButton />
         <Text style={styles.titel}>Events & Fütterungen</Text>
         <Text style={styles.hinweis}>
           Beispielprogramm · Erinnerung 15 Minuten vor Beginn

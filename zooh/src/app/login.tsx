@@ -5,6 +5,7 @@ import { abstand, farben } from "@/theme";
 import { useBesuch } from "@/components/besuch";
 import { Feld } from "@/components/feld";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 
 export default function LoginScreen() {
   const { besuch, demoAnmelden } = useBesuch();
@@ -17,9 +18,11 @@ export default function LoginScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
+      <ZurKarteButton />
       <Text style={styles.text}>
         Die Demo benötigt kein Passwort und erstellt kein Konto. Die
         E-Mail-Adresse bleibt nur bis zum Abmelden oder Neustart in der App.
+        {!besuch && " Über «Zur Karte» kannst du als Gast fortfahren."}
       </Text>
 
       <Feld

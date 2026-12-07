@@ -4,6 +4,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 import { Platzhalter } from "@/components/platzhalter";
 import { PrimaerButton } from "@/components/primaer-button";
 import { Zaehler } from "@/components/zaehler";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { preise, ticketTotal } from "@/daten/tickets";
 import { abstand, farben } from "@/theme";
 
@@ -15,6 +16,7 @@ export default function TicketsScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
+      <ZurKarteButton />
       <Text style={styles.titel}>Eintritt auswählen</Text>
       <Platzhalter label="Eintritt für einen Zoobesuch" hoehe={100} />
       <Text style={styles.text}>

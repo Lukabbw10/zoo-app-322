@@ -2,6 +2,7 @@ import "leaflet/dist/leaflet.css";
 import { createElement, useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import type { Map as LeafletMap } from "leaflet";
+import { orteNachStandort } from "@/daten/karte";
 import type { KartenOrt, Standort } from "@/daten/karte";
 
 export function Kartenansicht({
@@ -63,9 +64,13 @@ export function Kartenansicht({
 
   useEffect(() => {
     if (!karte || karte.instanz !== aktiveKarte.current) return;
-    const marker = orte.map((ort) =>
+    // Gemeinsame Marker bleiben auch neben einem nahen Einzelmarker sichtbar.
+    const punkte = orteNachStandort(orte).sort(
+      (a, b) => a.namen.length - b.namen.length,
+    );
+    const marker = punkte.map(({ standort, namen }) =>
       karte.leaflet
-        .circleMarker([ort.standort.latitude, ort.standort.longitude], {
+        .circleMarker([standort.latitude, standort.longitude], {
           radius: 7,
           color: "#FFFFFF",
           weight: 2,
@@ -73,8 +78,13 @@ export function Kartenansicht({
           fillOpacity: 1,
         })
         .addTo(karte.instanz)
-        .bindTooltip(ort.name)
-        .bindPopup(ort.name),
+        .bindTooltip(namen[0])
+        .bindPopup(() => {
+          const inhalt = document.createElement("div");
+          inhalt.style.whiteSpace = "pre-line";
+          inhalt.textContent = namen.join("\n");
+          return inhalt;
+        }),
     );
     return () => {
       marker.forEach((eintrag) => eintrag.remove());

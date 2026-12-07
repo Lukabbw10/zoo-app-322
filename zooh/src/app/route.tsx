@@ -1,15 +1,15 @@
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { abstand, farben } from "@/theme";
 import { Kartenansicht } from "@/components/kartenansicht";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { orte, teststandort } from "@/daten/karte";
 import { fussrouteLaden } from "@/daten/route";
 import type { Fussroute } from "@/daten/route";
 
 export default function RouteScreen() {
-  const router = useRouter();
   const { ziel, erinnerung } = useLocalSearchParams<{
     ziel?: string;
     erinnerung?: string;
@@ -67,6 +67,7 @@ export default function RouteScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
+      <ZurKarteButton />
       <Text style={styles.zielText}>
         {zielName ? `Ziel: ${zielName}` : "Navigation"}
       </Text>
@@ -120,7 +121,6 @@ export default function RouteScreen() {
             : "Wähle zuerst ein Ziel auf der Karte."}
         </Text>
       )}
-      <PrimaerButton titel="Zur Karte" onPress={() => router.replace("/")} />
     </ScrollView>
   );
 }

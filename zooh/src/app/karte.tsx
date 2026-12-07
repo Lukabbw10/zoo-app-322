@@ -10,6 +10,7 @@ import { PrimaerButton } from "@/components/primaer-button";
 import { eventBeginn, naechstesEvent } from "@/daten/programm";
 import { orte, teststandort } from "@/daten/karte";
 import type { Standort } from "@/daten/karte";
+import { orteSuchen } from "@/daten/ortsuche";
 import { abstand, farben } from "@/theme";
 
 const kategorien = ["Alle", "Tiere", "Events", "Gastro", "WC"] as const;
@@ -18,6 +19,7 @@ export default function KarteScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const [suche, setSuche] = useState("");
+  const [ausgewaehlterOrt, setAusgewaehlterOrt] = useState<string>();
   const [standort, setStandort] = useState<Standort>();
   const [jetzt, setJetzt] = useState(() => Date.now());
   useEffect(() => {
@@ -28,18 +30,75 @@ export default function KarteScreen() {
   const [kategorie, setKategorie] =
     useState<(typeof kategorien)[number]>("Alle");
   const treffer = useMemo(
-    () =>
-      orte.filter(
-        (ort) =>
-          (kategorie === "Alle" || ort.kategorie === kategorie) &&
-          [ort.name, ...(ort.suchbegriffe ?? [])].some((begriff) =>
-            begriff
-              .toLocaleLowerCase()
-              .includes(suche.trim().toLocaleLowerCase()),
-          ),
-      ),
-    [kategorie, suche],
+    () => {
+      const gefilterteOrte = orte.filter(
+        (ort) => kategorie === "Alle" || ort.kategorie === kategorie,
+      );
+      return ausgewaehlterOrt
+        ? gefilterteOrte.filter((ort) => ort.name === ausgewaehlterOrt)
+        : orteSuchen(gefilterteOrte, suche);
+    },
+    [ausgewaehlterOrt, kategorie, suche],
   );
+  const sucheAktiv = suche.trim().length > 0;
+  const einzelnerTreffer = treffer.length === 1 ? treffer[0] : undefined;
+  // Expo Router behandelt unkodierte Klammern im Link als Routengruppen.
+  const routenZiel =
+    einzelnerTreffer &&
+    encodeURIComponent(einzelnerTreffer.name)
+      .replace(/\(/g, "%28")
+      .replace(/\)/g, "%29");
+  const suchmeldung =
+    sucheAktiv || kategorie !== "Alle" ? (
+      <View style={[styles.suchmeldung, sucheAktiv && styles.suchmeldungAmFeld]}>
+        <Text style={styles.untertitel} accessibilityLiveRegion="polite">
+          {einzelnerTreffer
+            ? "Ort gefunden"
+            : treffer.length > 0
+              ? `${treffer.length} Orte gefunden`
+              : "Keine Orte gefunden."}
+        </Text>
+        {treffer.length > 1 ? (
+          <Text style={styles.hinweis}>Wähle einen Ort für die Fussroute.</Text>
+        ) : null}
+        {einzelnerTreffer && (ausgewaehlterOrt || !sucheAktiv) ? (
+          <Text style={styles.text}>{einzelnerTreffer.name}</Text>
+        ) : (
+          treffer.map((ort) => (
+            <Pressable
+              key={ort.name}
+              accessibilityRole="button"
+              accessibilityLabel={`Ort auswählen: ${ort.name}, ${ort.kategorie}`}
+              onPress={() => {
+                if (sucheAktiv) setSuche(ort.name);
+                setAusgewaehlterOrt(ort.name);
+              }}
+              style={({ pressed }) => [
+                styles.vorschlag,
+                pressed && styles.gedrueckt,
+              ]}
+            >
+              <Text style={styles.text}>{ort.name}</Text>
+              <Text style={styles.hinweis}>{ort.kategorie}</Text>
+            </Pressable>
+          ))
+        )}
+        {routenZiel ? (
+          <Link href={`/route?ziel=${routenZiel}`} push style={styles.routenLink}>
+            Fussroute anzeigen
+          </Link>
+        ) : null}
+        {!sucheAktiv && ausgewaehlterOrt ? (
+          <Pressable
+            accessibilityRole="button"
+            onPress={() => setAusgewaehlterOrt(undefined)}
+            style={({ pressed }) => [styles.zurueck, pressed && styles.gedrueckt]}
+          >
+            <Text style={styles.aktion}>Zurück zu den Treffern</Text>
+          </Pressable>
+        ) : null}
+      </View>
+    ) : null;
 
   return (
     <View style={styles.seite}>
@@ -58,15 +117,22 @@ export default function KarteScreen() {
           label="Ort suchen"
           placeholder="Tier, Event oder WC"
           value={suche}
-          onChangeText={setSuche}
+          onChangeText={(text) => {
+            setSuche(text);
+            setAusgewaehlterOrt(undefined);
+          }}
         />
+        {sucheAktiv ? suchmeldung : null}
         <View style={styles.filter}>
           {kategorien.map((eintrag) => (
             <Pressable
               key={eintrag}
               accessibilityRole="button"
               accessibilityState={{ selected: kategorie === eintrag }}
-              onPress={() => setKategorie(eintrag)}
+              onPress={() => {
+                setKategorie(eintrag);
+                setAusgewaehlterOrt(undefined);
+              }}
               style={({ pressed }) => [
                 styles.filterKnopf,
                 kategorie === eintrag && styles.gewaehlt,
@@ -84,6 +150,7 @@ export default function KarteScreen() {
             </Pressable>
           ))}
         </View>
+        {!sucheAktiv ? suchmeldung : null}
         <Kartenansicht standort={standort} orte={treffer} />
         <Pressable
           accessibilityRole="button"
@@ -122,9 +189,6 @@ export default function KarteScreen() {
           )}
         </View>
         <Text style={styles.untertitel}>Orte</Text>
-        {treffer.length === 0 ? (
-          <Text style={styles.text}>Keine Orte gefunden.</Text>
-        ) : null}
         {treffer.map((ort) => (
           <Pressable
             key={ort.name}
@@ -169,6 +233,32 @@ const styles = StyleSheet.create({
   untertitel: { fontSize: 18, fontWeight: "600", color: farben.text },
   text: { fontSize: 16, lineHeight: 23, color: farben.text },
   hinweis: { fontSize: 14, lineHeight: 20, color: farben.textSekundaer },
+  suchmeldung: {
+    borderWidth: 1,
+    borderColor: farben.rahmen,
+    borderRadius: 4,
+    backgroundColor: farben.flaeche,
+    padding: abstand.s,
+    gap: abstand.s,
+  },
+  suchmeldungAmFeld: { marginTop: -abstand.m },
+  vorschlag: {
+    minHeight: 48,
+    padding: abstand.s,
+    borderBottomWidth: 1,
+    borderColor: farben.rahmen,
+  },
+  routenLink: {
+    minHeight: 44,
+    color: farben.primaerText,
+    backgroundColor: farben.primaer,
+    fontSize: 16,
+    fontWeight: "600",
+    padding: 12,
+    borderRadius: 4,
+    textAlign: "center",
+  },
+  zurueck: { minHeight: 44, justifyContent: "center", alignSelf: "flex-start" },
   event: {
     paddingVertical: abstand.l,
     borderTopWidth: 1,

@@ -2,6 +2,7 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScrollView, StyleSheet, Text } from "react-native";
 import { Platzhalter } from "@/components/platzhalter";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { leseTicketAuswahl, ticketTotal } from "@/daten/tickets";
 import { abstand, farben } from "@/theme";
 
@@ -20,6 +21,7 @@ export default function BestaetigungScreen() {
 
   return (
     <ScrollView contentContainerStyle={styles.inhalt}>
+      <ZurKarteButton />
       <Text style={styles.titel}>Bestätigung</Text>
       {auswahl && zahlung ? (
         <>
@@ -34,10 +36,6 @@ export default function BestaetigungScreen() {
           <Text style={styles.text}>
             Es wurde nichts bezahlt und kein gültiges Ticket ausgestellt.
           </Text>
-          <PrimaerButton
-            titel="Zur Karte"
-            onPress={() => router.navigate("/karte")}
-          />
         </>
       ) : (
         <>

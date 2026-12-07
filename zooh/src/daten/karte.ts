@@ -63,6 +63,25 @@ export const orte: KartenOrt[] = [
   },
 ];
 
+export function orteNachStandort(orte: KartenOrt[]) {
+  const punkte = new Map<
+    string,
+    { schluessel: string; standort: Standort; namen: string[] }
+  >();
+
+  for (const { standort, name } of orte) {
+    const schluessel = `${standort.latitude},${standort.longitude}`;
+    const punkt = punkte.get(schluessel);
+    if (punkt) {
+      punkt.namen.push(name);
+    } else {
+      punkte.set(schluessel, { schluessel, standort, namen: [name] });
+    }
+  }
+
+  return [...punkte.values()];
+}
+
 export function kartenPosition(standort: Standort) {
   const breite = ((standort.longitude + 180) / 360) * 2 ** 15;
   const bogen = (standort.latitude * Math.PI) / 180;

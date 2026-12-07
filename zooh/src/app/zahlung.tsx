@@ -4,6 +4,7 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { Feld } from "@/components/feld";
 import { Platzhalter } from "@/components/platzhalter";
 import { PrimaerButton } from "@/components/primaer-button";
+import { ZurKarteButton } from "@/components/zur-karte-button";
 import { leseTicketAuswahl, ticketTotal } from "@/daten/tickets";
 import { abstand, farben } from "@/theme";
 
@@ -27,6 +28,7 @@ export default function ZahlungScreen() {
       contentContainerStyle={styles.inhalt}
       keyboardShouldPersistTaps="handled"
     >
+      <ZurKarteButton />
       <Text style={styles.titel}>Zahlung</Text>
       <Platzhalter label="Zahlungsübersicht" hoehe={80} />
       {auswahl ? (

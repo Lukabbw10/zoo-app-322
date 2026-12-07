@@ -16,7 +16,7 @@ export default function WillkommenScreen() {
         Entdecke die Karte und die Events als Gast oder melde dich für ein
         Demo-Profil an.
       </Text>
-      <PrimaerButton titel="Als Gast weiter" onPress={alsGastWeiter} />
+      <PrimaerButton titel="Als Gast zur Karte" onPress={alsGastWeiter} />
       <PrimaerButton titel="Anmelden" onPress={() => router.push("/login")} />
     </ScrollView>
   );

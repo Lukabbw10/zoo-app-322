@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { StyleSheet, Text, View } from "react-native";
 import MapView, { Marker, Polyline } from "react-native-maps";
+import { orteNachStandort } from "@/daten/karte";
 import type { KartenOrt, Standort } from "@/daten/karte";
 
 export function Kartenansicht({
@@ -41,11 +42,13 @@ export function Kartenansicht({
         {route && route.length >= 2 ? (
           <Polyline coordinates={route} strokeColor="#1768bd" strokeWidth={5} />
         ) : null}
-        {orte.map((ort) => (
+        {orteNachStandort(orte).map(({ schluessel, standort, namen }) => (
           <Marker
-            key={ort.name}
-            coordinate={ort.standort}
-            title={ort.name}
+            key={schluessel}
+            coordinate={standort}
+            title={namen[0]}
+            description={namen.length > 1 ? namen.slice(1).join(", ") : undefined}
+            zIndex={namen.length > 1 ? 1 : 0}
             pinColor="#287A4B"
           />
         ))}
@@ -53,6 +56,7 @@ export function Kartenansicht({
           <Marker
             coordinate={standort}
             title="Teststandort"
+            zIndex={2}
             pinColor="#1768bd"
           />
         ) : null}
